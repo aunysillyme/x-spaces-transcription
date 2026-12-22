@@ -50,9 +50,22 @@ def test_only_covered_midpoints_receive_speakers() -> None:
     assert [cue["text"] for cue in result] == [cue["text"] for cue in cues]
 
 
+def test_non_monotonic_and_overlapping_regions() -> None:
+    regions = [
+        {"start": 4.0, "end": 8.0, "speaker": "first"},
+        {"start": 8.0, "end": 1.0, "speaker": "clock jump"},
+        {"start": 1.0, "end": 6.0, "speaker": "second"},
+    ]
+    cues = [{"start": t, "end": t} for t in [2, 5, 7, 9]]
+    assert [cue["speaker"] for cue in attach_speakers(cues, regions)] == [
+        "second", "first", "first", "unknown"
+    ]
+
+
 if __name__ == "__main__":
     test_midpoint_assignment()
     test_silence_becomes_unknown()
     test_empty_regions()
     test_only_covered_midpoints_receive_speakers()
+    test_non_monotonic_and_overlapping_regions()
     print("ok")
