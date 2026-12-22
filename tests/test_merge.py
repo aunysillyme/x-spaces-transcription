@@ -36,8 +36,23 @@ def test_empty_regions() -> None:
     assert out[0]["speaker"] == "unknown"
 
 
+def test_only_covered_midpoints_receive_speakers() -> None:
+    regions = [
+        {"start": 2.0, "end": 4.0, "speaker": "first"},
+        {"start": 6.0, "end": 8.0, "speaker": "second"},
+    ]
+    cues = [{"start": t - 0.5, "end": t + 0.5, "text": str(t)}
+            for t in [1, 3, 5, 7, 9, 3]]
+    result = attach_speakers(cues, regions)
+    assert [cue["speaker"] for cue in result] == [
+        "unknown", "first", "unknown", "second", "unknown", "first"
+    ]
+    assert [cue["text"] for cue in result] == [cue["text"] for cue in cues]
+
+
 if __name__ == "__main__":
     test_midpoint_assignment()
     test_silence_becomes_unknown()
     test_empty_regions()
+    test_only_covered_midpoints_receive_speakers()
     print("ok")
